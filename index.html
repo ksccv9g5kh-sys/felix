@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="F.E.L.I.X.">
+<title>F.E.L.I.X. | Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--panel2:#142238;--line:#24364d;--cyan:#62d4ff;--muted:#91a6bd;--white:#eef7ff;--danger:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#17365a 0%,var(--bg) 48%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--white);min-height:100vh}
+header{padding:calc(env(safe-area-inset-top) + 20px) 20px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}.brand strong{font-size:24px;letter-spacing:2px}
+.status{font-size:10px;color:#8de6b6;border:1px solid #28664d;border-radius:20px;padding:7px 10px;letter-spacing:1px}
+main{max-width:650px;margin:auto;padding:0 16px 100px}
+.hero{background:linear-gradient(145deg,#142b46,#0d1727 72%);border:1px solid #29435e;border-radius:24px;padding:20px;text-align:center;box-shadow:0 18px 50px #0005}
+#clock{font-size:42px;font-weight:650;letter-spacing:2px;font-variant-numeric:tabular-nums}
+#today{color:var(--muted);font-size:13px;margin-top:2px}
+.orb{width:88px;height:88px;margin:18px auto 10px;border-radius:50%;display:grid;place-items:center;border:1px solid #4bbbe9;background:radial-gradient(circle,#2c9bc74a,#0a1727 68%);box-shadow:0 0 32px #39bfff33,inset 0 0 22px #39bfff22}
+.orb span{font-size:30px;color:var(--cyan);text-shadow:0 0 18px #62d4ff}
+#statusText{font-size:11px;letter-spacing:2px;color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.stat{background:#0e1828;border:1px solid var(--line);border-radius:15px;padding:13px 10px}
+.stat b{display:block;font-size:23px;color:var(--cyan)}.stat span{font-size:11px;color:var(--muted)}
+.section{margin-top:22px}.sectionHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h2{font-size:15px;letter-spacing:1px;margin:0}.sub{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:9px}
+.event{display:flex;gap:12px;align-items:center}.time{color:var(--cyan);font-size:13px;font-weight:650;min-width:48px}.eventTitle{font-weight:600}.eventMeta{font-size:11px;color:var(--muted);margin-top:4px}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 10px}
+button{font:inherit;cursor:pointer;border:0}
+.primary{background:linear-gradient(120deg,#147ba7,#2361a4);color:white;border-radius:12px;padding:11px 14px;font-weight:600}
+.ghost{background:#1a2a40;color:var(--cyan);border:1px solid #2b4562;border-radius:11px;padding:9px 12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:#080d17eF;backdrop-filter:blur(18px);border-top:1px solid #23344a;display:flex;justify-content:center;z-index:5}
+.tabbar{width:min(620px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tab{background:transparent;color:var(--muted);border-radius:12px;padding:9px 4px;font-size:11px}.tab.active{background:#162b43;color:var(--cyan)}.tab strong{display:block;font-size:18px;margin-bottom:2px}
+.view{display:none}.view.active{display:block}
+input,textarea,select{width:100%;background:#091321;border:1px solid #2b4058;border-radius:11px;color:var(--white);padding:12px;font:inherit;margin-top:6px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0}
+textarea{min-height:105px;resize:vertical}
+.formActions{display:flex;gap:8px;margin-top:14px}.formActions button{flex:1}
+.note{white-space:pre-wrap;line-height:1.5;font-size:13px}
+.rowBtns{display:flex;gap:7px;margin-top:10px}.tiny{font-size:11px;padding:7px 10px;border-radius:9px;background:#1b2a3e;color:#bcd0e4}.tiny.del{color:#ff9cab}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.open{display:flex}
+.sheet{width:min(620px,100%);max-height:90vh;overflow:auto;background:#101b2b;border:1px solid #34506e;border-radius:22px;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:18px}.sheetTop{display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#20334b;border:1px solid #45627e;border-radius:12px;padding:10px 14px;font-size:12px;display:none;z-index:20;white-space:nowrap}
+footer{text-align:center;color:#627991;font-size:10px;letter-spacing:1px;margin:26px 0 8px}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="F.E.L.I.X.">
+</head>
+<body>
+<header><div class="brand"><small>PERSONAL MANAGEMENT SYSTEM</small><strong>F.E.L.I.X.</strong></div><div class="status">LOCAL SYSTEM</div></header>
+<main>
+<section id="dashboard" class="view active">
+ <div class="hero">
+  <div id="clock">--:--</div><div id="today"></div>
+  <div class="orb"><span>✳</span></div><div id="statusText">SYSTEM STANDBY</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="todayCount">0</b><span>今日の予定</span></div>
+  <div class="stat"><b id="upcomingCount">0</b><span>今後の予定</span></div>
+  <div class="stat"><b id="noteCount">0</b><span>保存メモ</span></div>
+ </div>
+ <section class="section">
+  <div class="sectionHead"><h2>NEXT SCHEDULE</h2><button class="ghost" onclick="openEvent()">＋ 予定追加</button></div>
+  <div id="dashboardEvents"></div>
+ </section>
+ <section class="section">
+  <div class="sectionHead"><h2>QUICK NOTE</h2><button class="ghost" onclick="openNote()">＋ メモ追加</button></div>
+  <div id="dashboardNotes"></div>
+ </section>
+</section>
+<section id="schedules" class="view">
+ <div class="sectionHead"><h2>予定管理</h2><button class="primary" onclick="openEvent()">＋ 新しい予定</button></div>
+ <p class="sub">予定はこのiPhoneのブラウザ内に保存されます。</p>
+ <div id="allEvents"></div>
+</section>
+<section id="notes" class="view">
+ <div class="sectionHead"><h2>メモ管理</h2><button class="primary" onclick="openNote()">＋ 新しいメモ</button></div>
+ <p class="sub">アイデアや忘れたくないことを保存できます。</p>
+ <div id="allNotes"></div>
+</section>
+<footer>F.E.L.I.X. • PERSONAL ASSISTANT • V1.0</footer>
+</main>
+<nav class="tabs"><div class="tabbar">
+ <button class="tab active" data-view="dashboard"><strong>⌂</strong>ホーム</button>
+ <button class="tab" data-view="schedules"><strong>▦</strong>予定</button>
+ <button class="tab" data-view="notes"><strong>▤</strong>メモ</button>
+</div></nav>
+<div class="modal" id="eventModal"><div class="sheet">
+ <div class="sheetTop"><h2 id="eventHeading">予定を追加</h2><button class="ghost" onclick="closeModal('eventModal')">閉じる</button></div>
+ <form id="eventForm">
+  <input type="hidden" id="eventId">
+  <label>予定の名前<input id="eventTitle" maxlength="80" placeholder="例：学校、打ち合わせ" required></label>
+  <label>日付<input id="eventDate" type="date" required></label>
+  <label>時刻<input id="eventTime" type="time"></label>
+  <label>場所・補足<input id="eventPlace" maxlength="120" placeholder="任意"></label>
+  <div class="formActions"><button type="button" class="ghost" onclick="closeModal('eventModal')">キャンセル</button><button class="primary" type="submit">保存する</button></div>
+ </form>
+</div></div>
+<div class="modal" id="noteModal"><div class="sheet">
+ <div class="sheetTop"><h2 id="noteHeading">メモを追加</h2><button class="ghost" onclick="closeModal('noteModal')">閉じる</button></div>
+ <form id="noteForm">
+  <input type="hidden" id="noteId">
+  <label>タイトル<input id="noteTitle" maxlength="80" placeholder="メモのタイトル" required></label>
+  <label>内容<textarea id="noteBody" maxlength="3000" placeholder="内容を入力..." required></textarea></label>
+  <div class="formActions"><button type="button" class="ghost" onclick="closeModal('noteModal')">キャンセル</button><button class="primary" type="submit">保存する</button></div>
+ </form>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='felix_local_v1';
+let data={events:[],notes:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.events)&&Array.isArray(saved.notes))data=saved}catch(e){}
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render();toast('保存しました')}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+function dateLabel(s){if(!s)return '';const d=new Date(s+'T00:00:00');return `${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`}
+function sortedEvents(){return [...data.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function eventCard(e){return `<div class="card"><div class="event"><div class="time">${esc(e.time||'終日')}</div><div style="flex:1;min-width:0"><div class="eventTitle">${esc(e.title)}</div><div class="eventMeta">${dateLabel(e.date)}${e.place?' ・ '+esc(e.place):''}</div></div></div><div class="rowBtns"><button class="tiny" onclick="editEvent('${e.id}')">編集</button><button class="tiny del" onclick="deleteEvent('${e.id}')">削除</button></div></div>`}
+function noteCard(n){return `<div class="card"><div class="eventTitle">${esc(n.title)}</div><div class="note" style="margin-top:7px">${esc(n.body)}</div><div class="eventMeta" style="margin-top:9px">更新：${new Date(n.updated).toLocaleString('ja-JP')}</div><div class="rowBtns"><button class="tiny" onclick="editNote('${n.id}')">編集</button><button class="tiny del" onclick="deleteNote('${n.id}')">削除</button></div></div>`}
+function render(){
+ const today=todayISO(), ev=sortedEvents(), upcoming=ev.filter(e=>e.date>=today);
+ $('todayCount').textContent=ev.filter(e=>e.date===today).length;$('upcomingCount').textContent=upcoming.length;$('noteCount').textContent=data.notes.length;
+ $('dashboardEvents').innerHTML=upcoming.length?upcoming.slice(0,4).map(eventCard).join(''):'<div class="card empty">予定はありません。ゆっくり過ごしましょう。</div>';
+ $('allEvents').innerHTML=ev.length?ev.map(eventCard).join(''):'<div class="card empty">予定はまだ登録されていません。</div>';
+ const notes=[...data.notes].sort((a,b)=>b.updated-a.updated);
+ $('dashboardNotes').innerHTML=notes.length?notes.slice(0,2).map(noteCard).join(''):'<div class="card empty">メモはまだありません。</div>';
+ $('allNotes').innerHTML=notes.length?notes.map(noteCard).join(''):'<div class="card empty">メモはまだありません。</div>';
+}
+function openEvent(){ $('eventForm').reset();$('eventId').value='';$('eventDate').value=todayISO();$('eventHeading').textContent='予定を追加';$('eventModal').classList.add('open')}
+function editEvent(id){const e=data.events.find(x=>x.id===id);if(!e)return;$('eventId').value=e.id;$('eventTitle').value=e.title;$('eventDate').value=e.date;$('eventTime').value=e.time;$('eventPlace').value=e.place;$('eventHeading').textContent='予定を編集';$('eventModal').classList.add('open')}
+function deleteEvent(id){if(confirm('この予定を削除しますか？')){data.events=data.events.filter(x=>x.id!==id);save()}}
+$('eventForm').addEventListener('submit',e=>{e.preventDefault();const id=$('eventId').value;const item={id:id||crypto.randomUUID(),title:$('eventTitle').value.trim(),date:$('eventDate').value,time:$('eventTime').value,place:$('eventPlace').value.trim()};if(id)data.events=data.events.map(x=>x.id===id?item:x);else data.events.push(item);closeModal('eventModal');save()});
+function openNote(){$('noteForm').reset();$('noteId').value='';$('noteHeading').textContent='メモを追加';$('noteModal').classList.add('open')}
+function editNote(id){const n=data.notes.find(x=>x.id===id);if(!n)return;$('noteId').value=n.id;$('noteTitle').value=n.title;$('noteBody').value=n.body;$('noteHeading').textContent='メモを編集';$('noteModal').classList.add('open')}
+function deleteNote(id){if(confirm('このメモを削除しますか？')){data.notes=data.notes.filter(x=>x.id!==id);save()}}
+$('noteForm').addEventListener('submit',e=>{e.preventDefault();const id=$('noteId').value;const item={id:id||crypto.randomUUID(),title:$('noteTitle').value.trim(),body:$('noteBody').value.trim(),updated:Date.now()};if(id)data.notes=data.notes.map(x=>x.id===id?item:x);else data.notes.push(item);closeModal('noteModal');save()});
+function closeModal(id){$(id).classList.remove('open')}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));}));
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});$('today').textContent=d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'})}
+tick();setInterval(tick,15000);render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body></html>
